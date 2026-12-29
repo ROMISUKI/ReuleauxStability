@@ -1,0 +1,655 @@
+\pdfoutput=1
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,microtype}
+\usepackage[margin=28mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,caption}
+\definecolor{ink}{HTML}{123951}
+\definecolor{accent}{HTML}{006C68}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Two-Term Hausdorff Stability for the Blaschke--Lebesgue Inequality},
+  pdfauthor={Zhide Duan}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{Two-Term Hausdorff Stability for the Blaschke--Lebesgue Inequality}}
+\fancyhead[R]{\small\textcolor{ink}{\thepage}}
+\fancyfoot[C]{}
+\renewcommand{\headrulewidth}{0.3pt}
+\captionsetup{font=small,labelfont=bf}
+\setlength\parindent{1.15em}
+\setlength\parskip{2pt}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]\raggedbottom
+
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert_\infty}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\esssup}{ess\,sup}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{ink} Two-Term Hausdorff Stability for the\\[3pt]
+  Blaschke--Lebesgue Inequality\par}
+  \medskip
+  {\large Quantitative Stability of the Reuleaux Triangle among Constant-Width Bodies\par}
+  \bigskip
+  {\normalsize\bfseries Zhide Duan\par}
+  \smallskip
+  {\small Tongji University, Shanghai, China\\
+  \href{mailto:2252878@tongji.edu.cn}{\texttt{2252878@tongji.edu.cn}} \quad$\cdot$\quad
+  ORCID: \href{https://orcid.org/0009-0001-4324-4422}{\texttt{0009-0001-4324-4422}}\par}
+  \medskip
+  {\small\color{accent} 29 December 2026}
+\end{center}
+\bigskip
+
+\begin{abstract}
+Among planar convex bodies of constant width one lying at Hausdorff distance $t$ from the rigid-motion orbit of the Reuleaux triangle, we determine the exact two-term asymptotic expansion of the minimum area excess:
+\[
+  \frac{2}{\sqrt3}\,t-\frac{2^{3/2}(2-\sqrt3)}{3}\,t^{3/2}+o(t^{3/2})
+  \qquad(t\downarrow0).
+\]
+In particular, the limiting slope $2/\sqrt3$ fails to be a valid lower bound on any punctured neighborhood of the Reuleaux triangle. We prove that first-order extremality is equivalent to concentration of a weighted curvature discrepancy around a single (possibly sequence-dependent) unoriented direction, whereas attaining the second-order coefficient uniquely selects a symmetric pair of saturated boundary layers straddling a single curvature switch. We establish a sharp necessary and sufficient tail criterion for second-order extremality and demonstrate through explicit heptagonal counterexamples why convergence of the rescaled layers alone does not suffice. Both terms of the expansion are already realized by a one-parameter family of Reuleaux pentagons.
+
+The proof fixes the support function at three consecutive switch normals, recasts the infinitesimal rigid-motion fitting problem as piecewise sine interpolation, and isolates a sharp bound on the fitting gain from simultaneously fitting two adjacent boundary layers against a one-dimensional variational inequality with an upper density bound and an equal-mass constraint. We also determine the sharp limiting slope under threefold rotational symmetry, prove a sharp global reverse bound $\Delta\le 3d$, and contrast the Hausdorff stability profile with inradius perturbations. All nine numbered results have been completely and faithfully formalized in Lean~4.36.0 / Mathlib with zero \texttt{sorry}.
+\end{abstract}
+
+\noindent{\small\textbf{MSC 2020.} Primary 52A40; secondary 52A10, 49Q10.\\
+\textbf{Keywords.} Blaschke--Lebesgue inequality, Reuleaux triangle, constant width, Hausdorff stability, support function, boundary layer, Reuleaux pentagon.}
+
+\section{Introduction}
+
+\subsection{Which deformations cost the least area?}
+Let $T\subset\R^2$ denote a Reuleaux triangle of constant width one, defined as the intersection of the three closed unit disks centered at the vertices of a unit equilateral triangle. For any planar convex body $K$ of constant width one, we measure its area excess above $T$ and its Hausdorff distance to the rigid-motion orbit of $T$ by
+\[
+  \Delta(K)=|K|-\frac{\pi-\sqrt3}{2},\qquad
+  d(K)=\min_{g\in\operatorname{Isom}(\R^2)}d_H(K,gT),
+\]
+where $|\cdot|$ denotes two-dimensional Lebesgue measure. Elementary circular-sector geometry gives $|T|=(\pi-\sqrt3)/2$. Because $T$ is reflection-symmetric, orientation-reversing isometries contribute no new copies beyond translates of rotations, and the minimum defining $d(K)$ is attained because large translations can be excluded.
+
+The classical Blaschke--Lebesgue theorem states that $\Delta(K)\ge0$, with equality if and only if $K$ is congruent to $T$. To understand the sharpest quantitative stability near $T$, it is instructive to compare two elementary pentagonal perturbations of $T$:
+\begin{enumerate}
+  \item \emph{Interior arc insertion:} insert a short circular arc of angular length $\lambda$ around a fixed interior normal of one sector, displacing the existing junctions slightly to close the boundary curve. Here the Hausdorff distance $d(K)$ is of order $\lambda$.
+  \item \emph{Junction splitting:} split a single curvature switch of $T$ into three switches, creating two short arcs of equal angular length $s$ on opposite sides of the original switch. Because the two strips have opposing curvature signs, their leading linear displacements cancel to first order, leaving a Hausdorff distance of only $s^2/2+O(s^3)$.
+\end{enumerate}
+Remarkably, both constructions achieve the \emph{exact same} limiting ratio $\Delta(K)/d(K)\to 2/\sqrt3$. The first-order stability problem is therefore highly degenerate. However, only the junction-splitting construction retains enough quadratic area loss to produce a strictly negative $t^{3/2}$ correction, which turns out to be universally optimal across all constant-width bodies.
+
+\begin{thm}\label{main}
+For every sufficiently small $t>0$ the following minimum exists, and
+\begin{equation}\label{expansion}
+  \mathcal A(t):=\min_{d(K)=t}\Delta(K)=c\,t-\beta t^{3/2}+o(t^{3/2}),
+  \qquad c=\frac{2}{\sqrt3},\qquad
+  \beta=\frac{2^{3/2}(2-\sqrt3)}{3}.
+\end{equation}
+The same two coefficients govern the punctured-neighborhood infimum:
+\[
+  \inf_{0<d(K)\le\rho}\frac{\Delta(K)}{d(K)}=c-\beta\sqrt\rho+o(\sqrt\rho)
+  \qquad(\rho\downarrow0).
+\]
+Both expansions are sharp already within the class of Reuleaux pentagons.
+\end{thm}
+
+An immediate consequence of the negative sign of $-\beta t^{3/2}$ is that the limiting slope $c=2/\sqrt3$ is \emph{not} a valid lower bound for $\Delta(K)/d(K)$ on any punctured neighborhood of the Reuleaux triangle. Inverting \eqref{expansion} yields the dual expansion in terms of a small area budget $z\downarrow0$:
+\begin{equation}\label{inverse}
+  \max_{\Delta(K)\le z}d(K)=c^{-1}z+\beta c^{-5/2} z^{3/2}+o(z^{3/2}).
+\end{equation}
+Beyond the sharp constants, we give a complete structural characterization of nearly extremal sequences at both orders: Theorem~\ref{first} characterizes all first-order extremizing sequences, while Theorem~\ref{selection} and Corollary~\ref{tails} characterize all sequences attaining the second-order coefficient $\beta$. Every result in this paper applies to arbitrary planar convex bodies of constant width one, with no polygonal assumption and no bound on the number of boundary arcs.
+
+\subsection{Background and related work}
+For modern proofs of the classical Blaschke--Lebesgue inequality $\Delta\ge0$, we refer to Harrell~\cite{Harrell} for a direct variational argument and to Hynd~\cite{Hynd} for a streamlined support-function treatment. Quantitative stability began with Groemer~\cite[Theorem~1(a), Corollary~1]{Groemer}, who established a square-root estimate of the form $d(K)\le\sqrt{10\Delta(K)}$. A major advance was achieved by B\"or\"oczky and Sagmeister~\cite[Theorem~1.3, Example~1.4]{BS}, who proved linear Hausdorff stability in all three constant-curvature planes and exhibited Reuleaux pentagons showing that the linear order is optimal even in the Euclidean plane. Their introduction states the bound in terms of relative area excess while Section~8 uses absolute excess, leaving the sharp linear coefficient unevaluated. More recently, Fodor and Sagmeister~\cite[Theorems~1.2 and~1.4]{FS} established linear upper bounds for both Hausdorff distance and symmetric difference in the ball-convex minimum-width problem, including the Euclidean case where the ball radius equals the minimum width. In the present work we determine both the sharp linear constant $c=2/\sqrt3$ after optimal rigid-motion fitting and its exact leading correction $-\beta t^{3/2}$.
+
+Several related optimization problems probe different geometric functionals near $T$. Henrot and Lucardesi~\cite[Theorem~1.2 and Remark~1.3]{HL} determined an explicit polygonal area minimizer for each prescribed inradius $1-1/\sqrt3\le r<1/2$ (at $r=1/2$ only the disk is admissible); in Section~\ref{other} we show that the inradius excess exhibits two distinct limiting ratios relative to $d(K)$ even among first-order extremizers. Bogosel's vertex-variation formulas~\cite[Theorem~8 and Corollary~9]{Bog} govern area along polygonal deformations, though they do not by themselves control the optimal rigid-motion fit uniformly as short arcs coalesce or vanish. Other quantitative stability formulations use alternative discrepancies, such as cap subsets and symmetric difference in~\cite[Lemma~6.8 and Remark~6.9]{Caps}, or the area of a single cap below a critical depth in~\cite[Theorem~5]{LF}. Throughout, numbered citations to preprints refer to the specific versions listed in the bibliography.
+
+\subsection{Proof strategy and organization}
+The argument proceeds in five conceptual stages:
+\begin{enumerate}
+  \item \emph{Nodal matching and Green representation (Section~\ref{coords}).} We use three consecutive curvature switches as coordinates for the rigid-motion group. After matching the support function $h$ to the reference triangle $H$ at all switches, the signed discrepancy $f=h-H$ has a fixed sign on each of the three $\pi/3$-sectors and is represented by an explicit positive Green kernel $G(x,s)$ acting on the curvature discrepancy $q_j\in[0,1]$. The area excess splits cleanly into a linear functional $M$ minus a quadratic self-interaction $Q$.
+  \item \emph{First-order degeneracy via sine interpolation (Section~\ref{firstsec}).} Linearizing the rigid-motion orbit produces a three-dimensional fitting space $E$ of piecewise sine interpolants. Remarkably, every single Green kernel $G(\cdot,s)$ has the \emph{exact same} ratio between its area weight $w(s)$ and its best uniform fit error $D(G(\cdot,s))=Sw(s)$. This identity immediately yields the sharp lower slope $c=1/S=2/\sqrt3$ and explains the first-order degeneracy. A quantitative strictly positive loss for pairs of distinct directions then proves Theorem~\ref{first}.
+  \item \emph{Boundary-layer rescaling and adjacent-layer fitting (Section~\ref{layers}).} To resolve the second term at scale $\epsilon=(2SM)^{1/2}\asymp\sqrt{2d}$, we zoom into both sides of each of the three switches at scale $\epsilon$. Weak-star compactness extracts six limiting densities $g_{ji}\in[0,1]$ satisfying pairwise equal-mass constraints and recovering $Q/\epsilon^3$ exactly (Lemma~\ref{compact}). Fitting two adjacent layers simultaneously improves the uniform error by a geometric penalty $B(X_1,X_2)$ recording the angle between the two far normals in the opposite sector (Lemma~\ref{two}).
+  \item \emph{One-dimensional profile optimization and tail control (Section~\ref{optimization}).} Combining the quadratic loss $Q$ with the adjacent-layer fitting gain leads to a purely analytic one-dimensional variational problem on $\R_+$ (Lemma~\ref{var}). Using quantile rearrangements and convexity of $B$, we show that the maximum $\gamma=(2-\sqrt3)/3$ is uniquely attained by the symmetric indicator pair $g_1=g_2=\ind_{[0,\sqrt P]}$. This yields the sharp upper bound $\beta=2^{3/2}\gamma$ and $L^1$ layer selection (Theorem~\ref{selection}), which we then sharpen into a necessary and sufficient tail criterion on the weighted curvature measure (Corollary~\ref{tails}).
+  \item \emph{Sharp pentagonal family and comparisons (Sections~\ref{sharp} and~\ref{other}).} We construct the explicit junction-splitting Reuleaux pentagons $K_s$, verify both terms of \eqref{expansion}, exhibit heptagonal and nonagonal perturbations illustrating why layer convergence alone and single-radius tail bounds, respectively, are insufficient, and complete the proof of Theorem~\ref{main}. Section~\ref{other} establishes the threefold-symmetric slope, the sharp global reverse bound $\Delta\le 3d$ (Proposition~\ref{sym}), the inradius comparison, numerical diagnostics, and a summary of the complete Lean~4 formalization.
+\end{enumerate}
+
+\section{Support coordinates and the rigid-motion quotient}\label{coords}
+
+Write $u(\theta)=(\cos\theta,\sin\theta)$ for the unit normal at angle $\theta$, and let $h(\theta)=\max_{p\in K}p\cdot u(\theta)$ be the support function of a planar convex body $K$. The Hausdorff distance between two convex bodies coincides with the uniform norm of the difference of their support functions: containment in the parallel body of radius $r$ is equivalent to the corresponding support-function inequality with $r$ added. For a body $K$ of constant width one, the support function satisfies the standard characterization \cite[Propositions~2.5, 2.7, and~2.17]{Hynd}:
+\begin{equation}\label{class}
+  h(\theta)+h(\theta+\pi)=1,\quad h\in C^{1,1},\quad
+  0\le r_h:=h''+h\le 1\ \text{a.e.},\qquad
+  |K|=\tfrac12\int_0^{2\pi}h\,r_h\dd\theta.
+\end{equation}
+Indeed, convexity gives $h''+h\ge0$ distributionally (as $h(\theta+t)+h(\theta-t)\ge 2h(\theta)\cos t$), and adding the antipodal curvature measure yields Lebesgue measure, which establishes $h\in C^{1,1}$ and $0\le r_h\le1$ a.e. Conversely, the first three conditions in \eqref{class} suffice: for every $\theta$, the boundary point $h(\theta)u(\theta)+h'(\theta)u'(\theta)$ lies below every supporting line by the sine variation-of-constants formula applied up to angular distance $\pi$ on either side. These points trace $\partial K$ with velocity $r_h u'$, yielding the area formula in \eqref{class} by Green's theorem.
+
+Throughout the paper we fix the geometric constants
+\[
+  L=\frac{\pi}{3},\qquad S=\sin L=\frac{\sqrt3}{2},\qquad
+  k=\cot L=\frac{1}{\sqrt3},\qquad c=\frac{1}{S}=\frac{2}{\sqrt3}.
+\]
+Take the centered Reuleaux triangle $T$ whose support function $H$ is given on $[0,L]$ by
+\[
+  H(x)=1-\frac{\cos(x-L/2)}{\sqrt3}
+\]
+and extended to $\R$ by the antiperiodic rule $H(\theta+L)=1-H(\theta)$. Then $H(jL)=1/2$ for every $j\in\mathbb Z$, and the radius of curvature $r_H=H''+H$ alternates between $1$ and $0$ on successive sectors of length $L$. We refer to the angles $jL$ as \emph{switches}. Since antipodal discrepancies are identical up to sign, angles indexing curvature discrepancies will be taken on the quotient circle $\T=\R/\pi\mathbb Z$.
+
+The first technical step removes the rigid-motion invariance cleanly by locking the support function $h$ to $H$ at all switch normals, and linearizes the orbit distance $d(K)$ around this normalized placement.
+
+\begin{lem}[Matching]\label{match}
+Every planar convex body $K$ of constant width one can be placed by a rigid motion so that $f=h-H$ vanishes at all switches. When $d=d(K)$ is sufficiently small, this placement can be chosen with $\norm{f}=O(d)$. In any such small matched placement,
+\begin{equation}\label{linearize}
+  d=D(f)+O(d^2),\qquad
+  D(f)=\inf_{\ell\in E}\norm{f-\ell},\qquad
+  E=\operatorname{span}\{\cos\theta,\sin\theta,H'(\theta)\}.
+\end{equation}
+Moreover, the three-dimensional space $E$ consists precisely of all continuous antiperiodic functions ($\ell(\theta+\pi)=-\ell(\theta)$) solving $\ell''+\ell=0$ on each open sector $(jL,(j+1)L)$, and their three consecutive nodal values $\ell(0),\ell(L),\ell(2L)$ may be prescribed freely.
+\end{lem}
+
+\begin{proof}
+Consider the translation-invariant function
+\[
+  \Phi(\phi)=\sum_{j=0}^2(-1)^j\bigl(h(\phi+jL)-\tfrac12\bigr).
+\]
+Because shifting $\phi$ by $L$ reverses the sign of $\Phi$, the intermediate value theorem guarantees a zero $\phi$. Rotating $K$ by $-\phi$ makes $\sum_{j=0}^2(-1)^j(h(jL)-1/2)=0$. Since the relation $u(0)-u(L)+u(2L)=0$ is the unique linear dependence among $u(0),u(L),u(2L)$ up to scale, a unique translation then aligns $h(jL)=1/2$ for $j=0,1,2$, and hence at all switches by constant width.
+
+Now start from a best-fit placement achieving $d=d(K)$. Then $\Phi$ differs uniformly by at most $3d$ from the corresponding functional $\Phi_H$ for $H$. A direct computation gives $\Phi_H'(0)=-3/(2\sqrt3)\ne0$. Hence for small $d$ there is a zero $\phi$ with $|\phi|=O(d)$, and the compensating translation is likewise $O(d)$, yielding $\norm{f}=O(d)$. The same nonvanishing derivative shows that the evaluation map $\ell\mapsto(\ell(0),\ell(L),\ell(2L))$ is an isomorphism on $E$. On each open sector, every solution of $\ell''+\ell=0$ is uniquely determined by its two endpoint values via sine interpolation, which yields the stated characterization of $E$.
+
+Finally, the rigid-motion parametrization $(p,\phi)\mapsto p\cdot u+H(\cdot+\phi)-H$ has linear part in $E$ with a bounded inverse on its range, and uniform remainder $O(\phi^2)$ because $H'$ is Lipschitz. By finite dimensionality, a best linear fit $\ell\in E$ to $f$ exists and has coefficients of order $O(d)$. Conversely, passing from the matched placement back to an actual best-fit placement of $K$ requires rigid-motion parameters of order $O(d)$ by undoing the normalization just constructed. This establishes \eqref{linearize}. More generally, if any placement with $\norm{f}=o(1)$ is given, the same argument yields error $O(\norm{f}^2)$: best-fit parameters approach a symmetry of $T$ by compactness, and reducing the rotation modulo $2L$ puts the parameters in a neighborhood of the identity where the linear lower bound forces them to be $O(\norm{f})$.
+\end{proof}
+
+In a matched placement, the discrepancy $f=h-H$ vanishes at the endpoints of each sector $[jL,(j+1)L]$ and has a definite curvature sign inside. For $j\in\{0,1,2\}$ and $0\le x\le L$, introduce the signed sector profiles and nonnegative curvature discrepancies
+\[
+  f(jL+x)=(-1)^j v_j(x),\qquad
+  q_j(x)=|r_h(jL+x)-r_H(jL+x)|.
+\]
+Each function $v_j$ satisfies the boundary value problem $-v_j''-v_j=q_j$ on $(0,L)$ with $v_j(0)=v_j(L)=0$. Define the sine-interpolation basis functions and the associated Dirichlet Green kernel on $[0,L]$ by
+\[
+  a(x)=\frac{\sin(L-x)}{S},\qquad b(x)=\frac{\sin x}{S},\qquad
+  G(x,s)=\frac{\sin(\min(x,s))\sin(L-\max(x,s))}{S}.
+\]
+Then the sector profiles are represented explicitly as
+\begin{equation}\label{green}
+  v_j(x)=\int_0^L G(x,s)q_j(s)\dd s\ge 0,\qquad
+  \int_0^L b(s)q_{j-1}(s)\dd s=\int_0^L a(s)q_j(s)\dd s
+  \quad(j\bmod 3).
+\end{equation}
+The three integral identities in \eqref{green} express precisely the continuity of $f'$ across the switch nodes $jL$. Conversely, by \eqref{class}, any measurable triple $0\le q_j\le 1$ satisfying the three matching identities in \eqref{green} defines a valid planar convex body of constant width one. In these signed sector coordinates, a fitting function $\ell\in E$ restricts on sector $j$ to
+\[
+  a(x)y_j-b(x)y_{j+1},\qquad y_j=(-1)^j\ell(jL),
+\]
+with indices taken modulo $3$.
+
+Let $w(s)=\int_0^L G(x,s)\dd x=a(s)+b(s)-1$ be the area weight of the Green kernel. Integrating by parts in \eqref{class} and pairing antipodal sectors yields the exact area-excess decomposition
+\begin{equation}\label{area}
+  \Delta=M-Q,\qquad
+  M=\sum_{j=0}^2\int_0^L v_j(x)\dd x=\sum_{j=0}^2\int_0^L w(s)q_j(s)\dd s,\qquad
+  Q=\sum_{j=0}^2\int_0^L v_j(x)q_j(x)\dd x.
+\end{equation}
+Here $M=\int_0^{2\pi}f\,r_H\dd\theta$ is the linear first variation of area and $-Q=\frac12\int_0^{2\pi}f(f''+f)\dd\theta$ is the negative-definite quadratic term. Rewriting \eqref{area} as $\Delta=\sum_j\int_0^L v_j(1-q_j)$ immediately recovers the Blaschke--Lebesgue inequality and its equality case: since $G$ is strictly positive on $(0,L)^2$, equality $\Delta=0$ forces each $q_j$ to be identically $0$ or $1$ a.e., and the matching identities in \eqref{green} compel the same choice across all three sectors, giving $T$ or a rotated copy.
+
+In the small matched placement of Lemma~\ref{match}, we have $M\le\pi\norm{f}=O(d)$. Because $w(s)$ is uniformly comparable to $\min(s,L-s)$ on $[0,L]$ and $0\le q_j\le 1$, splitting off endpoint strips of length $\sqrt M$ gives $\int_0^L q_j\dd s\le 2\sqrt M+C M/\sqrt M=O(\sqrt M)$. Together with $G(x,s)\le C w(s)$ and $d\le\norm{f}$, we obtain the a priori estimates
+\begin{equation}\label{uniform}
+  \sum_{j=0}^2\int_0^L q_j(s)\dd s=O(\sqrt M),\qquad
+  \norm{f}=O(M),\qquad
+  Q=O(M^{3/2}),\qquad
+  d\asymp M,
+\end{equation}
+none of which require any lower bound on arc lengths.
+
+\section{First-order extremizers}\label{firstsec}
+
+Whenever $d=d(K)>0$ is small, fix the small matched placement of Lemma~\ref{match} and define the weighted curvature probability measure $\mu$ on $\T=\R/\pi\mathbb Z$ by
+\[
+  \dd\mu(jL+s)=M^{-1}w(s)q_j(s)\dd s\qquad(j\in\{0,1,2\},\ s\in[0,L]).
+\]
+Let $\delta$ denote the shorter angular distance on $\T$, namely $\delta(\theta,\phi)=\min(|\theta-\phi|,\pi-|\theta-\phi|)$ for $\theta,\phi\in[0,\pi]$.
+
+\begin{thm}\label{first}
+For every sequence of planar convex bodies of constant width one with $0<d\to0$, we have $\liminf\Delta/d\ge c$, and
+\[
+  \frac{\Delta}{d}\longrightarrow c
+  \quad\Longleftrightarrow\quad
+  \min_{z\in\T}\int_\T\delta(z,s)\dd\mu(s)\longrightarrow 0.
+\]
+Moreover, every limiting point of concentration $z\in\T$ can be realized by a sequence of Reuleaux pentagons in coordinates with a fixed reference triangle $T$.
+\end{thm}
+
+\begin{proof}
+We begin by analyzing a single Green kernel $G(\cdot,s)$ supported on one signed sector, vanishing on the other two sectors, and extended antiperiodically. Set $A(x)=a(x)+b(x)$ and let $H_s=G(s,s)=S a(s)b(s)$ be the peak height of the kernel. Using the trigonometric identity $a^2+ab+b^2=1$ (which holds since $L=\pi/3$), one checks directly that
+\begin{equation}\label{single}
+  H_s=S w(s)\bigl(1+A(s)\bigr),\qquad D\bigl(G(\cdot,s)\bigr)=S w(s).
+\end{equation}
+To verify the second equality, observe first that any fit $\ell\in E$ achieving uniform error $e$ must satisfy $|\ell|\le e$ at both endpoints of the active sector, so the fitted value at $s$ is at most $eA(s)$, forcing $H_s-eA(s)\le e$, i.e., $e\ge H_s/(1+A(s))=Sw(s)$. Conversely, set both signed endpoint values of $\ell$ on the active sector equal to $e=Sw(s)$ and the third nodal value to zero. Dividing by $e$, the normalized residual $r_s=G(\cdot,s)/e-A$ takes the values $-1,1,-1$ at $0,s,L$, respectively. On each subinterval $[0,s]$ and $[s,L]$ it solves $r''+r=0$ and is therefore the sine interpolant between these boundary values; explicitly, on $[0,s]$ it equals $\sin(x-s/2)/\sin(s/2)$ (and symmetrically on $[s,L]$). Consequently,
+\begin{equation}\label{slope}
+  -1\le r_s(x)\le 1-\sqrt3\,|x-s|.
+\end{equation}
+On each of the two adjoining sectors, the signed residual is simply $a(x)$ with $x$ measured outward from the shared node, which lies in $[0,1]$. This proves \eqref{single}; Figure~\ref{tent} illustrates this optimal fit. Summing (integrating) over all directions by subadditivity of $D$ gives $D(f)\le SM$, which combined with \eqref{linearize} and \eqref{uniform} yields $\liminf\Delta/d\ge 1/S=c$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth]{figures/tent.pdf}
+\caption{A single Green kernel at $s=L/3$, normalized by its optimal fit error $Sw(s)$. Left: the two endpoints and the peak uniquely force the sine-interpolant fit on the active sector. Right: the signed residual across all three sectors, each plotted with its own sector sign (the jumps in sign across nodes reflect this plotting convention).}\label{tent}
+\end{figure}
+
+To characterize equality in the limit, we quantify the strict fitting gain achieved when two kernels sit at distinct directions. For any non-nodal global direction $s\in\T$, let $U_s$ denote the corresponding signed Green kernel divided by its own best error $Sw(s)$. We claim that for all non-nodal $s,t\in\T$,
+\begin{equation}\label{pair}
+  D\bigl((U_s+U_t)/2\bigr)\le 1-\frac{\delta(s,t)}{32}.
+\end{equation}
+There are two cases:
+\begin{itemize}
+  \item \emph{Same sector.} Reduce both signed endpoint values of the optimal fit on that sector from $1$ to $1-|s-t|/16$, keeping the third nodal value at $0$. On the active sector the residual increases by $|s-t|A/16$; since $1\le A\le 1/S$ and \eqref{slope} yields $(r_s+r_t)/2\le 1-\frac{\sqrt3}{2}|s-t|$ everywhere, the resulting residual stays within $[-1+|s-t|/16,\,1-|s-t|/32]$. On the two adjoining sectors the residual is bounded by $1-|s-t|/16$.
+  \item \emph{Different sectors.} Let $p\le q$ be the distances of $s$ and $t$ from the unique switch node shared by their two sectors. In the average of their individual optimal fits, the shared nodal value cancels to zero while the two far nodal values remain $1/2$. Perturb the shared nodal value to $h=(q-p)/16$ (with the sign of the first sector), leaving both far values unchanged. Measured outward from the shared node, the two signed residuals are
+  \[
+    \frac{r_p+a}{2}-ha,\qquad \frac{r_q+a}{2}+ha.
+  \]
+  Both are bounded below by $-1/2-h\ge -1+(p+q)/32$. Using the elementary bounds $kx\le 1-a(x)\le x/S$ on $[0,L]$ together with \eqref{slope} and $h\le L/16\le kS/4$, the first residual falls short of $1$ by at least
+  \[
+    \frac{kp}{4}+\frac{kx}{4}+ha(x)\ge \frac{kp}{4}+h\ge\frac{p+q}{32},
+  \]
+  while the second falls short of $1$ by at least $kq/2-h\ge(p+q)/32$. On the third sector, the residual is $A/2\le 1/(2S)\le 1-(p+q)/32$.
+\end{itemize}
+This completes the proof of \eqref{pair}.
+
+Since $f/(SM)=\int_\T U_s\dd\mu(s)$, averaging \eqref{pair} against $\mu\otimes\mu$ (equivalently, averaging the explicit trial fits constructed above, whose nodal values are uniformly bounded) gives
+\[
+  \frac{D(f)}{SM}\le 1-\frac{1}{32}\iint_{\T\times\T}\delta(s,t)\dd\mu(s)\dd\mu(t).
+\]
+Because the mean pairwise distance dominates $\min_{z\in\T}\int\delta(z,s)\dd\mu(s)$, the necessity of concentration follows immediately from $\Delta/d\to c$.
+
+For sufficiency, suppose $\min_{z\in\T}\int\delta(z,s)\dd\mu(s)\to0$, and pass to any subsequence along which the minimizing centers $z$ converge to a limit $z_0\in\T$. If $z_0$ lies in the interior of a sector, then uniform continuity of $s\mapsto U_s$ in $L^\infty$ on compact subsets of the open sector and uniform boundedness of $U_s$ imply $D(f)/(SM)\to D(U_{z_0})=1$. If instead $z_0$ is a switch node, choose $\eta\downarrow0$ slowly enough that all but $o(1)$ of the $\mu$-mass lies within distance $\eta$ of $z_0$. Evaluate $f/(SM)$ at the two points at distance $\eta$ on opposite sides of $z_0$. A kernel at depth $s\le\eta$ on its own side contributes $(1+A(s))\sin(L-\eta)/\sin(L-s)=2+o(1)$ at distance $\eta$ on that side and $0$ on the opposite side; hence the sum of the two signed values of $f/(SM)$ at these two points is $2+o(1)$. On the other hand, any best fit $\ell\in E$ has bounded nodal values and therefore uniformly bounded one-sided derivatives; since the two sector signs are opposite, the sum of the two signed values of $\ell$ at distance $\eta$ on either side of $z_0$ is $O(\eta)$. Consequently, at least one of the two points has residual at least $1+o(1)$, giving $D(f)/(SM)\to1$ in this case as well. Since every convergent subsequence yields the same limit, $\Delta/d\to c$ along the full sequence.
+
+It remains to realize every concentration point $z\in\T$ by Reuleaux pentagons with a fixed reference triangle $T$. For a fixed interior point $z$, prescribe $q=1$ on a short interval of length $\lambda$ centered at $z$, initially zero elsewhere. To satisfy the three matching equations in \eqref{green}, shift the three original switches by parameters $\tau=(\tau_0,\tau_1,\tau_2)$: at node $j$, insert a strip of $q=1$ of length $(\tau_j)_+$ in the following sector or $(-\tau_j)_+$ in the preceding sector. The net contribution of node $j$'s own strip to the right-hand side minus the left-hand side of \eqref{green} at node $j$ is $\operatorname{sgn}(\tau_j)\int_0^{|\tau_j|}a(s)\dd s$, while its contributions at the other two nodes involve $\int_0^{|\tau_j|}b(s)\dd s=O(\tau_j^2)$. The matching map $(\tau_0,\tau_1,\tau_2)\mapsto\R^3$ is therefore $C^1$ with identity Jacobian at the origin, so the inverse function theorem yields a unique small solution $\tau=O(\lambda)$. These three boundary strips contribute only $O(\lambda^2)$ to $M$, so $\mu$ concentrates at $z$. Geometrically, the three strips merely shift the three original switches while the interior interval adds two new switches per half-turn; hence $r_h$ alternates between $0$ and $1$ across five intervals per half-turn, defining a Reuleaux pentagon. Concentration at a switch node is realized by the junction-splitting pentagons constructed in Section~\ref{sharp}.
+\end{proof}
+
+As a brief illustration of \eqref{pair}, inserting short strips of comparable lengths at two distinct fixed interior normals yields Reuleaux heptagons with a strict first-order loss (governed by the exact same three matching equations), whereas letting one insertion length be of smaller order than the other restores first-order sharpness.
+
+\section{The scale of the second term}\label{layers}
+
+Having understood the first-order degeneracy, we now zoom in to the scale of the quadratic area loss $Q$. Set
+\[
+  \epsilon=(2SM)^{1/2}.
+\]
+By \eqref{uniform}, $Q=O(\epsilon^3)$, and along any first-order extremizing sequence we have $d\sim SM=\epsilon^2/2$. To achieve a positive limit for $(cd-\Delta)/\epsilon^3$, a perturbation must preserve a macroscopic fraction of $Q/\epsilon^3$ without allowing the linear fit $D(f)$ to improve by too much.
+
+At each switch node $j\in\{0,1,2\}$, orient the two incident sectors outward from node $j$ and label the two sides by $i=1,2$. Let $q_{ji}^{\rm out}$ denote the resulting curvature discrepancy $q$ on the near half $[0,L/2)$ of each side, and define the rescaled boundary-layer densities
+\[
+  g_{ji}^{\epsilon}(x)=q_{ji}^{\rm out}(\epsilon x)
+  \qquad\bigl(0<x<L/(2\epsilon)\bigr),
+\]
+extended by $0$ to the rest of $\R_+=[0,\infty)$. Along any sequence with $0<d\to0$, Banach--Alaoglu compactness allows us to pass to a subsequence along which all six families $g_{ji}^{\epsilon}$ converge weak-star on every bounded interval $[0,R]$ to measurable densities $0\le g_{ji}\le 1$. For any measurable density $g\ge0$ on $\R_+$, introduce the moments and self-interaction energy
+\[
+  P(g)=\int_0^\infty x g(x)\dd x,\qquad
+  J(g)=\int_0^\infty x^2 g(x)\dd x,\qquad
+  I(g)=\iint_{\R_+^2}\min(x,y)g(x)g(y)\dd x\dd y.
+\]
+The next lemma collects the limiting constraints inherited by these six boundary layers and identifies the exact limit of $Q/\epsilon^3$.
+
+\begin{lem}\label{compact}
+Along any subsequence on which $g_{ji}^{\epsilon}\stackrel{*}{\rightharpoonup}g_{ji}$ locally on $\R_+$, the limiting densities satisfy
+\begin{equation}\label{profiledata}
+  \int_0^\infty g_{j1}(x)\dd x=\int_0^\infty g_{j2}(x)\dd x
+  \quad(j=0,1,2),\qquad
+  \sum_{j,i}P(g_{ji})\le 1,\qquad
+  \frac{Q}{\epsilon^3}\longrightarrow\sum_{j,i}I(g_{ji}).
+\end{equation}
+\end{lem}
+
+\begin{proof}
+Since $w(s)=ks-s^2/2+O(s^3)$ and $2Sk=1$, integrating $w(s)q_j(s)$ over the six near strips of length $R\epsilon$ (for fixed $R>0$) and dividing by $M=\epsilon^2/(2S)$ yields $\sum_{j,i}\int_0^R x g_{ji}(x)\dd x\le 1$; letting $R\to\infty$ gives $\sum_{j,i}P(g_{ji})\le 1$. Moreover, because $w(s)$ is uniformly comparable to endpoint distance on $[0,L]$, we have the uniform bound $\sum_{j,i}P(g_{ji}^{\epsilon})\le C$, which implies that the tail masses beyond $R$ satisfy
+\[
+  \int_R^\infty g_{ji}^{\epsilon}(x)\dd x\le\frac{C}{R}
+\]
+uniformly in $\epsilon$.
+
+To derive the equal-mass identities, consider the matching equation \eqref{green} at node $j$. The far half of each sector contributes only $O(M)$ to the integral because the weight $a$ or $b$ vanishes at the far endpoint and is bounded there by $Cw$. On the near half, replacing $a(s)$ in outward coordinates by $1$ introduces an error of order $O(\int_0^{L/2} s q_{ji}^{\rm out}(s)\dd s)=O(M)$. Dividing the matching identity by $\epsilon$ and passing to the limit using the $O(1/R)$ tail mass bound gives $\int_0^\infty g_{j1}=\int_0^\infty g_{j2}$.
+
+For the quadratic term $Q$, observe first that cross-terms between points in opposite halves of a sector contribute $O(M^2)=o(\epsilon^3)$, because on opposite halves $G(x,s)$ is bounded by a constant times the product of the two endpoint distances. On a single half-sector in outward coordinates, the rescaled kernel $G(\epsilon x,\epsilon y)/\epsilon$ converges locally uniformly to $\min(x,y)$ and is globally bounded by $C\min(x,y)$. On each bounded square $[0,R]^2$, local weak-star convergence suffices to pass to the limit because $\min(x,y)$ can be approximated uniformly by finite sums of products of continuous functions. Finally, the tail region where $\max(x,y)>R$ is bounded by
+\[
+  C\left(\int_R^\infty g_{ji}^{\epsilon}(x)\dd x\right)
+   \left(\int_0^\infty y g_{ji}^{\epsilon}(y)\dd y\right)=O(1/R).
+\]
+Letting $R\to\infty$ yields $Q/\epsilon^3\to\sum_{j,i}I(g_{ji})$.
+\end{proof}
+
+We now quantify how much a linear fit $\ell\in E$ can reduce the uniform norm when two adjacent layers straddle a single switch. Define the norm induced by two unit vectors at angle $60^\circ$ and the associated geometric penalty function
+\begin{equation}\label{penalty}
+  N(X,Y)=\sqrt{X^2+XY+Y^2},\qquad
+  B(X,Y)=\frac{X+Y}{6}+\frac{N(X,Y)}{3}.
+\end{equation}
+Geometrically, the mixed term $XY$ records the $60^\circ$ angle between the two far normals in the third signed sector opposite the active switch. The following lemma establishes this fitting penalty on any finite cutoff window $[0,R\epsilon]$, without assuming that the limiting supports are bounded or that the truncated strips satisfy the matching equations.
+
+\begin{lem}[Two adjacent layers]\label{two}
+Fix a switch node and a cutoff $R<\infty$. Retain only its two adjacent strips of length $R\epsilon$ in the Green representation \eqref{green}, and let $f_R$ and $M_R$ denote their contributions to $f$ and $M$. Let $g_1,g_2$ be the two limiting densities restricted to $[0,R]$, and assume $P_i=P(g_i)>0$ on both sides. Put $P=P_1+P_2$, and let $X_i=\esssup(\operatorname{supp}g_i)\in(0,R]$ be the essential right endpoint of the support of $g_i$. Then
+\begin{equation}\label{twobound}
+  \limsup\frac{cD(f_R)-M_R}{\epsilon^3}
+  \le \frac{J(g_1)+J(g_2)}{2}-P B(X_1,X_2).
+\end{equation}
+The truncated strips need not satisfy the matching equations.
+\end{lem}
+
+\begin{proof}
+Write $P_{i,\epsilon}=\int_0^R x g_i^{\epsilon}(x)\dd x$ and $P_\epsilon=P_{1,\epsilon}+P_{2,\epsilon}$, so $P_{i,\epsilon}\to P_i$ and $P_\epsilon\to P$. Fix a small parameter $0<\tau<1$. Choose two unit vectors $e_1,e_2\in\R^2$ making angle $L=\pi/3$ (so $e_1\cdot e_2=1/2$), and define
+\[
+  n=\frac{X_1 e_1+X_2 e_2}{N(X_1,X_2)},\qquad
+  p_i=(1-\tau)\frac{P}{2}\,n\cdot e_i,\qquad
+  l_i=\frac{kP}{2}+\frac{p_i}{S}.
+\]
+Construct a trial fitting function $\ell_\epsilon\in E$ by assigning the shared switch the signed values $z_\epsilon$ and $-z_\epsilon$ on the two incident sectors, and assigning the two far nodes the signed values $\epsilon^2 p_1$ and $\epsilon^2 p_2$, where
+\[
+  z_\epsilon=\epsilon^2\frac{P_{1,\epsilon}-P_{2,\epsilon}}{2}+\epsilon^3 h,\qquad
+  h=\frac{l_2X_2-l_1X_1}{2}.
+\]
+On the third sector (where $f_R\equiv0$), the residual is $\epsilon^2(a p_1+b p_2)$ up to exchanging indices. Because $a(x)e_1+b(x)e_2$ is a unit vector for every $x\in[0,L]$ (as $a^2+ab+b^2=1$), this residual is uniformly bounded in magnitude by $(1-\tau)\epsilon^2 P/2$.
+
+On each incident sector $i\in\{1,2\}$, write $t\in[0,L]$ for the outward coordinate from the shared switch. The local nonnegative profile $v_i$ obeys
+\begin{equation}\label{major}
+  v_i(t)\le a(t)\int_0^{R\epsilon}\sin s\,q_i^{\rm out}(s)\dd s
+  \le a(t)\epsilon^2 P_{i,\epsilon}.
+\end{equation}
+For $t\ge R\epsilon$, the first inequality is an equality and the second holds with an $O_R(\epsilon^4)$ error. Consequently, away from $t=0$, the residual divided by $\epsilon^2$ converges uniformly to $a(t)P/2-b(t)p_i$, which lies strictly inside $(-P/2,P/2)$ because $|p_i|\le(1-\tau)P/2$. Likewise, as $t\to0$, the negative residual divided by $\epsilon^2$ cannot approach $-P/2$: indeed $v_i\ge0$ and the signed fitted value at $t=0$ divided by $\epsilon^2$ is $\pm(P_1-P_2)/2+o(1)$, whose magnitude is strictly less than $P/2$ since $P_1,P_2>0$.
+
+It remains to control the positive residual along maximizing sequences with $t\to0$. If $t/\epsilon\to x<\infty$, then
+\[
+  \epsilon^{-2}v_i(t)\longrightarrow\int_0^R\min(x,y)g_i(y)\dd y,
+\]
+which is strictly smaller than $P_i$ whenever $x<X_i$ by definition of the essential right endpoint $X_i$. Hence any sequence along which the residual divided by $\epsilon^2$ approaches $P/2$ must satisfy $\liminf t/\epsilon\ge X_i$. Putting $\sigma_1=1$ and $\sigma_2=-1$, the upper bound \eqref{major} bounds the residual on side $i$ by
+\[
+  \epsilon^2\bigl(a(t)P_\epsilon/2-b(t)p_i\bigr)-\epsilon^3 a(t)\sigma_i h.
+\]
+Subtracting $\epsilon^2 P_\epsilon/2$, dividing by $\epsilon^3$, and using $a'(0)=-k$ and $b'(0)=1/S$ (together with $a(t)-1\le -kt+O(t^2)$ and $b(t)\ge t/S-O(t^3)$), we find that the limsup is at most $-l_i X_i-\sigma_i h$ (this also holds if $t/\epsilon\to\infty$, where the quotient tends to $-\infty$). Taking maximizing points and passing to subsequences yields
+\[
+  \limsup\frac{D(f_R)-\epsilon^2 P_\epsilon/2}{\epsilon^3}
+  \le -\frac{l_1X_1+l_2X_2}{2}.
+\]
+Finally, expanding $w(s)=ks-s^2/2+O(s^3)$ gives
+\[
+  M_R=k\epsilon^2 P_\epsilon-\frac{\epsilon^3}{2}\bigl(J(g_1)+J(g_2)\bigr)+o(\epsilon^3).
+\]
+Multiplying the $D(f_R)$ bound by $c=2k$, subtracting $M_R$, substituting the identity $p_1X_1+p_2X_2=(1-\tau)P N(X_1,X_2)/2$, and letting $\tau\downarrow0$ yields \eqref{twobound}.
+\end{proof}
+
+\section{The sharp profile inequality and second-order selection}\label{optimization}
+
+Combining Lemmas~\ref{compact} and~\ref{two} reduces the second-order stability problem to a purely one-dimensional variational inequality for a pair of bounded densities on $\R_+$. Note the interplay between the two constraints: the two densities must have equal \emph{unweighted} mass, while the scale normalization uses their combined \emph{first moment}.
+
+\begin{lem}\label{var}
+Let $0\le g_1,g_2\le 1$ be measurable functions on $\R_+$ with bounded supports, essential right endpoints $X$ and $Y$, and the same positive mass. Put $P=P(g_1)+P(g_2)$ and $\gamma=(2-\sqrt3)/3$. Then
+\begin{equation}\label{opt}
+  \sum_{i=1}^2\left(I(g_i)+\tfrac12 J(g_i)\right)-P B(X,Y)
+  \le \gamma P^{3/2}.
+\end{equation}
+Equality holds if and only if $g_1=g_2=\ind_{[0,\sqrt P]}$ a.e.
+\end{lem}
+
+\begin{proof}
+By scaling homogeneity, replacing $g_i(x)$ with $g_i(\sqrt P\,x)$ reduces the statement to $P=1$. Let $m=\int_0^\infty g_1=\int_0^\infty g_2>0$ be the common mass. Write $r_1:(0,m)\to\R_+$ for the nondecreasing quantile function of the measure $g_1(x)\dd x$, defined by $\int_0^{r_1(t)}g_1(x)\dd x=t$. Because $0\le g_1\le 1$ a.e., the mass between any two quantiles cannot exceed their separation; hence $r_1(t)=t+h_1(t)$ where $h_1$ is nondecreasing and satisfies $0\le h_1(t)\le X-m$ a.e. (applying the same density bound to the initial interval $[0,r_1(t)]$ and the terminal interval $[r_1(t),X]$). Defining $h_2$ analogously for $g_2$ and letting $u=\frac{1}{m}\int_0^m h_1(t)\dd t$ and $v=\frac{1}{m}\int_0^m h_2(t)\dd t$ denote their means, the moment normalization $P=1$ and endpoint bounds become
+\[
+  m(m+u+v)=1,\qquad X\ge b_1:=m+u,\qquad Y\ge b_2:=m+v.
+\]
+
+Expressing $I(g_1)$ and $J(g_1)$ in quantile coordinates by integrating over ordered pairs $0<t_1<t_2<m$ gives
+\begin{align*}
+  I(g_1)+\tfrac12 J(g_1)
+  &=\int_0^m\bigl(2(m-t)r_1(t)+\tfrac12 r_1(t)^2\bigr)\dd t\\
+  &=\frac{m^3}{2}+\int_0^m\bigl((2m-t)h_1(t)+\tfrac12 h_1(t)^2\bigr)\dd t\\
+  &\le \frac{m^3}{2}+\bigl(m+\tfrac12 X\bigr)mu.
+\end{align*}
+Here the last step uses two elementary bounds: first, $2m-t$ is decreasing while $h_1(t)$ is nondecreasing, so Chebyshev's rearrangement inequality (integrating the nonpositive product of differences over $(0,m)^2$) bounds the mean of $(2m-t)h_1(t)$ by the product of their means, $\frac{3}{2}m\cdot u$; second, $h_1(t)^2\le (X-m)h_1(t)$ a.e. Adding the corresponding bound for $g_2$ and using $m^3+m^2(u+v)=m$ bounds the left-hand side of \eqref{opt} from above by
+\begin{equation}\label{algebra}
+  F(X,Y):=m+\frac{m}{2}(Xu+Yv)-B(X,Y).
+\end{equation}
+
+Set $V=b_1+b_2=m+1/m\ge 2$ and $z=N(b_1,b_2)$. Since $B(X,Y)$ is a linear function plus a norm, it is convex, so $F(X,Y)\le F(b_1,b_2)$ will follow once we verify $\partial_1 F(b_1,b_2)\le 0$ and $\partial_2 F(b_1,b_2)\le 0$. Observe that $V/2\le z\le V$ and $3mz\ge 3mV/2=\frac32(m^2+1)>1$. Using $mu=1-mb_2$, we obtain
+\[
+  (3mu-1)z=(2-3mb_2)z\le 2V-b_2=2b_1+b_2.
+\]
+Rearranging gives $mu/2\le\frac16+\frac{2b_1+b_2}{6z}=\partial_1 B(b_1,b_2)$, i.e., $\partial_1 F(b_1,b_2)\le 0$. By symmetry, $\partial_2 F(b_1,b_2)\le 0$ as well, so the tangent-plane inequality for the convex function $B$ yields $F(X,Y)\le F(b_1,b_2)$.
+
+Finally, since $b_1b_2=(m+u)(m+v)=m(m+u+v)+uv=1+uv$, direct algebraic simplification yields
+\[
+  F(b_1,b_2)=\frac{V-z}{3}-muv,\qquad z^2=V^2-1-uv.
+\]
+Put $\alpha=2-\sqrt3=3\gamma$. Suppose $F(b_1,b_2)\ge\alpha/3$; rearranging gives $z\le V-\alpha-3muv$, and squaring (noting $V-\alpha-3muv\ge z>0$) yields
+\[
+  3muv(V-\alpha+z)\le (V-\alpha)^2-z^2=uv-2\alpha(V-2),
+\]
+where we used $\alpha^2=4\alpha-1$. Since $V\ge 2$ and $z\ge\sqrt3 V/2$ (in fact $V-\alpha+z\ge \sqrt3+1>0$ and $3m(V-\alpha+z)>3m(V-1+V/2)=3m(\frac32(m+1/m)-1)>1$), the inequality forces $V=2$ and $uv=0$. Thus $m=1$, which in turn forces $u+v=0$, hence $u=v=0$. Therefore $h_1=h_2=0$ a.e., meaning $r_1(t)=r_2(t)=t$ a.e. and hence $g_1=g_2=\ind_{[0,1]}$ a.e. Direct substitution confirms that $g_1=g_2=\ind_{[0,1]}$ achieves equality in \eqref{opt}.
+\end{proof}
+
+We can now assemble the global second-order upper bound and prove that attaining the sharp constant $\beta$ uniquely selects a symmetric pair of saturated boundary layers at one switch.
+
+\begin{thm}[Selection at the second term]\label{selection}
+For every sequence of planar convex bodies of constant width one with $0<d\to0$,
+\begin{equation}\label{next}
+  \limsup\frac{cd-\Delta}{d^{3/2}}\le 2^{3/2}\gamma=\beta.
+\end{equation}
+If $(cd-\Delta)/d^{3/2}\to\beta$, then after relabeling one switch node for each body, both rescaled outward densities at that node converge in $L^1(\R_+)$ to $\ind_{[0,1]}$, while the other four rescaled densities converge in $L^1(\R_+)$ to $0$. Moreover, their first moments converge to the corresponding limits ($1/2$ on the two active sides, $0$ on the other four). The scale $\epsilon=(2SM)^{1/2}$ in this statement may equivalently be replaced by $\sqrt{2d}$.
+\end{thm}
+
+\begin{proof}
+It suffices to consider a subsequence along which $cd-\Delta\ge 0$ and $(cd-\Delta)/d^{3/2}$ approaches a strictly positive limsup. By \eqref{linearize}, \eqref{uniform}, and $D(f)\le SM$, the quotient in \eqref{next} is bounded above and $\Delta/d\to c$, so $d\sim SM=\epsilon^2/2$. Pass to a further subsequence along which the six rescaled densities converge weak-star on bounded intervals to limits $g_{ji}$ as in Lemma~\ref{compact}.
+
+Call a switch node $j$ \emph{active} if its common limiting mass $\int_0^\infty g_{j1}=\int_0^\infty g_{j2}$ is strictly positive. For any sufficiently large fixed $R<\infty$, both truncated first moments $P(g_{ji}^R)$ are strictly positive at every active node, where superscript $R$ denotes restriction to $[0,R]$. For small $\epsilon$, the strips of length $R\epsilon$ around the active nodes are pairwise disjoint. Applying Lemma~\ref{two} separately at each active node and the single-kernel bound \eqref{single} on the remaining complement, subadditivity of $D$ together with $d-D(f)=O(d^2)=O(\epsilon^4)$ yields
+\begin{equation}\label{trunc}
+  \limsup\frac{cd-\Delta}{\epsilon^3}
+  \le \sum_{j,i}I(g_{ji})
+  +\sum_{j\ \text{active}}\left\{
+    \tfrac12\sum_{i=1}^2 J(g_{ji}^R)-P_j^R B(X_{j1}^R,X_{j2}^R)
+  \right\},
+\end{equation}
+where $X_{ji}^R$ are the essential right endpoints of $g_{ji}^R$ and $P_j^R=P(g_{j1}^R)+P(g_{j2}^R)$. Note that we have \emph{not} imposed equality of the two truncated masses.
+
+We claim that no active limiting density can have unbounded support. Indeed, suppress the indices $j$ and $R$ at an active node and assume without loss of generality that $X\ge Y$. Since $B(X,Y)\ge X/2+Y/3$ and $J(g_i^R)\le X_i P(g_i^R)$, the braced expression in \eqref{trunc} is bounded above by
+\[
+  \tfrac12(XP_1+YP_2)-(P_1+P_2)\bigl(\tfrac12 X+\tfrac13 Y\bigr)
+  =-\tfrac12 P_2(X-Y)-\tfrac13(P_1+P_2)Y.
+\]
+Because both truncated moments $P_1,P_2$ stay bounded below by positive constants as $R\to\infty$, an unbounded support on either side would drive the right-hand side of \eqref{trunc} to $-\infty$, contradicting our assumption of a positive limsup. Thus we may choose $R$ strictly larger than all active limiting support endpoints, so that the truncations are exact ($g_{ji}^R=g_{ji}$) and the equal-mass condition of Lemma~\ref{compact} applies directly. Applying Lemma~\ref{var} at each active node and using $\sum_j P_j\le 1$ from \eqref{profiledata} gives
+\[
+  \limsup\frac{cd-\Delta}{\epsilon^3}
+  \le \gamma\sum_j P_j^{3/2}\le \gamma,\qquad
+  P_j=P(g_{j1})+P(g_{j2}),
+\]
+which also holds trivially if no node is active (in which case $\sum I(g_{ji})=0$). Any loss of first moment to scales larger than $\epsilon$ strictly decreases $\sum_j P_j$ and thus only lowers this upper bound. Since $d\sim\epsilon^2/2$, multiplying by $2^{3/2}$ proves \eqref{next}.
+
+Now suppose $(cd-\Delta)/d^{3/2}\to\beta$. Then along every subsequence extracted above, equality must hold in $\sum_j P_j^{3/2}\le 1$, forcing a single node $j_0$ to carry total moment $P_{j_0}=1$ while the other two nodes have $P_j=0$ (and hence $g_{ji}=0$ a.e. there). At node $j_0$, the equality case of Lemma~\ref{var} forces $g_{j_0 1}=g_{j_0 2}=\ind_{[0,1]}$ a.e. Because $0\le g_{ji}^{\epsilon}\le 1$, weak-star convergence to an $\{0,1\}$-valued function on bounded intervals implies strong $L^1$ convergence on every $[0,R]$, and the uniform $O(1/R)$ tail mass bound from Lemma~\ref{compact} upgrades this to convergence in $L^1(\R_+)$. Furthermore, no first moment escapes to infinity: the two retained strips at $j_0$ already exhaust $M$ up to relative error $o(1)$ by the expansion of $w$ and $P_{j_0}=1$, and comparability of $w$ with endpoint distance forces all remaining rescaled first moments to vanish as $o(1)$. Since every subsequence yields the same limit after minimizing the $L^1$ and moment discrepancy over the three cyclic choices of node, convergence holds along the entire sequence. Finally, because $\sqrt{2d}/\epsilon\to 1$, dilating the rescaled densities by a factor tending to $1$ preserves both $L^1$ and first-moment convergence.
+\end{proof}
+
+Weak-star and $L^1$ convergence of the rescaled profiles at scale $\epsilon$ cannot detect curvature mass of order $\epsilon^3$ located far from the active switch. The next corollary supplies the exact tail condition on the weighted curvature measure $\mu$ from Theorem~\ref{first} that is both necessary and sufficient to attain the second-order coefficient $\beta$.
+
+\begin{cor}\label{tails}
+For a sequence of planar convex bodies of constant width one with $0<d\to0$, we have $(cd-\Delta)/d^{3/2}\to\beta$ if and only if one can choose a switch $z$ for each body such that, for every fixed $R>1$,
+\begin{equation}\label{tail}
+  \mu\bigl\{\theta\in\T:\delta(\theta,z)>R\sqrt{2d}\bigr\}=o(\sqrt d).
+\end{equation}
+\end{cor}
+
+\begin{proof}
+Either condition implies first-order extremality $\Delta/d\to c$ by Theorem~\ref{first}, so $\sqrt{2d}\sim\epsilon$. Because \eqref{tail} is quantified over every fixed $R>1$, it is equivalent to asserting that for every $R>1$, the portion of $M$ lying outside the two strips of length $R\epsilon$ adjacent to $z$ is $o(\epsilon^3)$.
+
+\emph{Necessity.} Suppose $(cd-\Delta)/d^{3/2}\to\beta$, and choose the active switch $z$ selected by Theorem~\ref{selection}. Suppose for contradiction that \eqref{tail} fails for some $R>1$. Passing to a subsequence, we may retain, in addition to the two strips $f_R$ of length $R\epsilon$ at $z$, a fraction $F_*$ of the curvature discrepancy outside those strips whose contribution to $M$ equals $\lambda\epsilon^3$, where $0<\lambda<k/(4S)$ is fixed and sufficiently small. Let $\lambda_{1,\epsilon}\epsilon^3$ and $\lambda_{2,\epsilon}\epsilon^3$ be the parts of this retained tail weight lying in the two sectors incident to $z$, passing to limits $\lambda_1,\lambda_2$ with $\lambda_1+\lambda_2\le\lambda$; the remainder of $F_*$ lies in the third sector. We claim that
+\begin{equation}\label{tailgain}
+  \limsup\frac{cD(f_R+F_*)-M_R}{\epsilon^3}
+  \le \frac{1}{3}-B(1,1)+\frac{\lambda_1+\lambda_2}{R}.
+\end{equation}
+To prove \eqref{tailgain}, repeat the trial-fit construction of Lemma~\ref{two} with $P=1$ and $X_1=X_2=1$. Since $\norm{F_*}=O(\epsilon^3)$, the leading-order maximizers of the fitted residual are still positive peaks with $t\to0$ and $\liminf t/\epsilon\ge 1$ on the two incident sectors. For any $s\in[R\epsilon,L)$ in either incident sector and any $t\in[0,L]$, the single-kernel ratio satisfies
+\[
+  \frac{G(t,s)}{S w(s)}
+  \le \sin t\,\frac{1+A(s)}{\sin s}
+  =\sin t\,\bigl(\cot(s/2)+k\bigr)
+  \le \bigl(2/R+o(1)\bigr)\frac{t}{\epsilon}.
+\]
+Hence the added tail $F_*$ increases the local profile at $t$ by at most $(2S\lambda_i/R+o(1))\epsilon^2 t$, which allows us to replace the slope $l_i$ in Lemma~\ref{two} by $l_i'=l_i-2S\lambda_i/R>0$. More explicitly, after subtracting $\epsilon^2 P_\epsilon/2$ and dividing by $\epsilon^3$, the residual on side $i$ is bounded above by $-(l_i'+o(1))t/\epsilon-\sigma_i h+o(1)$. Choosing $h=(l_2'-l_1')/2$ balances the two sides, and letting $\tau\downarrow0$ yields \eqref{tailgain}, since $(J(\ind_{[0,1]})+J(\ind_{[0,1]}))/2=1/3$. Applying the single-kernel bound \eqref{single} to the unretained part of the tail, subtracting the weights of both the unretained tail and $F_*$, and using $Q/\epsilon^3\to 2I(\ind_{[0,1]})=2/3$ gives
+\[
+  \limsup\frac{cd-\Delta}{\epsilon^3}
+  \le \gamma-\lambda\left(1-\frac{1}{R}\right)<\gamma,
+\]
+contradicting $(cd-\Delta)/d^{3/2}\to\beta=2^{3/2}\gamma$.
+
+\emph{Sufficiency.} Conversely, assume \eqref{tail} holds for every fixed $R>1$. Along any weak-star convergent subsequence as in Lemma~\ref{compact}, the limiting densities vanish outside $[0,1]$ on the two sides of $z$ and vanish identically at the other two switches; moreover, since $M_R=M+o(\epsilon^3)$ for every $R>1$, the expansion of $w$ forces the two limiting first moments at $z$ to sum to $1$. Because $0\le g_{ji}\le 1$ a.e., both active densities must equal $\ind_{[0,1]}$ a.e., and Lemma~\ref{compact} gives $Q/\epsilon^3\to 2/3$.
+
+To obtain a matching lower bound on $D(f)$, write $v_1,v_2$ in outward coordinates on the two sectors incident to $z$, and let $\ell\in E$ be a best fit to $f$. Evaluating the signed residuals at a common depth $t\in(0,L)$ cancels the shared nodal value of $\ell$ in the sum $v_1(t)+v_2(t)$. Furthermore, on the third sector the data $v_3$ are nonnegative, so evaluating the fit at the midpoint $L/2$ of the third sector bounds the sum of the two signed far nodal values of $\ell$ by $2S D(f)$. Since $b(t)=\sin t/S$, this gives the universal lower test
+\begin{equation}\label{test}
+  2(1+\sin t)D(f)\ge v_1(t)+v_2(t).
+\end{equation}
+Set $t=R\epsilon$. Because the omitted curvature data beyond $t$ are nonnegative, the two strips on $[0,t]$ alone contribute $a(t)\sum_{i=1}^2\int_0^t\sin s\,q_i^{\rm out}(s)\dd s$ to the right-hand side of \eqref{test}. Using $w(s)=k\sin s-s^2/2+O(s^3)$, the tail hypothesis $M-M_R=o(\epsilon^3)$, and $J(\ind_{[0,1]})=1/3$, this sum of integrals equals $(M+\epsilon^3/3+o(\epsilon^3))/k$. Using $a(t)/(1+\sin t)=1-(1+k)t+O(t^2)$ and $M=k\epsilon^2$, we deduce
+\[
+  \liminf\frac{cd-\Delta}{\epsilon^3}\ge 1-k(1+k)R.
+\]
+Letting $R\downarrow 1$ gives $1-k(1+k)=1-\frac{1}{3}-\frac{1}{\sqrt3}=\frac{2-\sqrt3}{3}=\gamma$, and multiplying by $2^{3/2}$ completes the proof.
+\end{proof}
+
+\section{A pentagon with two short arcs and proof of Theorem~\ref{main}}\label{sharp}
+
+We now construct the explicit family of junction-splitting Reuleaux pentagons that realizes both terms of \eqref{expansion}. Fix a switch node and a small parameter $s>0$. On the two incident sectors, set $q=1$ on $[0,s]$ in outward coordinates and $q=0$ elsewhere. On the third (opposite) sector, set $q=1$ on the two symmetric compensating strips $[0,b_s]\cup[L-b_s,L]$ and $q=0$ elsewhere, where $b_s>0$ is the unique small positive solution of the closure equation
+\begin{equation}\label{closure}
+  \int_0^{b_s}\bigl(a(x)+b(x)\bigr)\dd x=\int_0^s b(x)\dd x=\frac{1-\cos s}{S},
+  \qquad b_s=\frac{s^2}{2S}+O(s^4).
+\end{equation}
+By symmetry, \eqref{closure} satisfies all three matching equations in \eqref{green}. At the chosen node, one switch splits into three switches, while the other two switches are merely displaced by $b_s$. The resulting constant-width body $K_s$ is a Reuleaux pentagon bounded by five circular arcs of radius one, whose angular lengths form the multiset
+\[
+  \bigl\{s,\; s,\; L-s+b_s,\; L-s+b_s,\; L-2b_s\bigr\}.
+\]
+Figure~\ref{pent} depicts the geometry of $K_s$ and its discrepancy strips on $\T$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.97\linewidth]{figures/pentagon.pdf}
+\caption{The junction-splitting Reuleaux pentagon $K_s$ defined by \eqref{closure} (solid) overlaid with the matched Reuleaux triangle $T$ (dashed); dots mark the five arc junctions. Right: the discrepancy strips on the circle $\T$ of unoriented normals, cut opposite the split switch, showing the two linear-length strips and the quadratic-length compensators.}\label{pent}
+\end{figure}
+
+Computing the area excess of $K_s$ via \eqref{area} is immediate. Since each of the two main strips satisfies $\int_0^s w(x)\dd x=ks^2/2-s^3/6+O(s^4)$ and $G(x,y)=\min(x,y)+O(s^2)$ on $[0,s]^2$, while the compensating strips contribute only $O(b_s^2)=O(s^4)$, we obtain
+\begin{equation}\label{sharparea}
+  M=ks^2-\frac{s^3}{3}+O(s^4),\qquad
+  Q=\frac{2s^3}{3}+O(s^4),\qquad
+  \Delta=ks^2-s^3+O(s^4).
+\end{equation}
+
+Next we compute the orbit distance $d(K_s)$ to third order. Let $v_3$ denote the profile on the third sector; since $b_s=O(s^2)$, we have $\norm{v_3}=O(s^4)$. On the two incident sectors, the profiles coincide in outward coordinates and satisfy
+\[
+  v(s)=a(s)(1-\cos s)=\frac{s^2}{2}-\frac{k s^3}{2}+O(s^4).
+\]
+Applying the midpoint test \eqref{test} at depth $t=s$ immediately yields the lower bound
+\begin{equation}\label{lowerD}
+  D(f)\ge \frac{v(s)}{1+\sin s}.
+\end{equation}
+For the matching upper bound, set $D_0=v(s)/(1+\sin s)$, and construct a trial fit $\ell\in E$ with shared nodal value $0$ and symmetric far nodal values $p_1=p_2=S D_0$. On the third sector, the fitted function is $-S D_0 A(x)$, so the residual $v_3+S D_0 A(x)$ is nonnegative and bounded above by $D_0+O(s^4)$ (since $A(x)\le 1/S$). On the two incident sectors, for $t\in[s,L]$ the residual $a(t)(1-\cos s)-D_0\sin t$ is strictly decreasing from $D_0$ at $t=s$ to $-S D_0$ at $t=L$. On $[0,s]$, the residual is nonnegative by sine interpolation of nonnegative boundary data with nonnegative forcing $1$ for $-\partial_t^2-1$; moreover, its derivative at $t=s$ is $O(s^2)$ while its second derivative on $[0,s]$ is at most $-1$, so by comparison with the tangent parabola its maximum on $[0,s]$ exceeds its value $D_0$ at $t=s$ by at most $O(s^4)$. Combining \eqref{lowerD} with this upper bound and Lemma~\ref{match} gives
+\begin{equation}\label{sharpdist}
+  d(K_s)=\frac{s^2}{2}-\frac{(1+k)s^3}{2}+O(s^4).
+\end{equation}
+Comparing \eqref{sharparea} and \eqref{sharpdist} yields
+\[
+  c d(K_s)-\Delta(K_s)=\bigl(1-k(1+k)\bigr)s^3+O(s^4)=\gamma s^3+O(s^4),
+\]
+so $(cd(K_s)-\Delta(K_s))/d(K_s)^{3/2}\to 2^{3/2}\gamma=\beta$. In particular, the weighted measure $\mu$ concentrates at the chosen switch node, completing the realization claim of Theorem~\ref{first}.
+
+\paragraph{An invisible third layer.}
+To see why $L^1$ and first-moment convergence of the rescaled layers in Theorem~\ref{selection} do not by themselves imply $(cd-\Delta)/d^{3/2}\to\beta$, fix $a_0>0$ and modify $K_s$ by inserting an additional strip of length $a_0 s^3$ centered at $L/2$ in the third sector. Adjust the compensating length $b_s$ by subtracting the integral of $a$ over this new strip from the right-hand side of \eqref{closure}. By symmetry, both far matching equations remain satisfied and $b_s\sim s^2/(2S)$. This family of Reuleaux heptagons has the exact same rescaled layer limits and first moments as $K_s$, yet fails the tail condition \eqref{tail}: the inserted strip adds $a_0 w(L/2)s^3+o(s^3)$ to $M$ while contributing only $O(s^5)$ to $Q$. Meanwhile, \eqref{lowerD} still holds, and the same trial fit with far nodal values replaced by $p_1=p_2=S(D_0-\norm{v_3})$ keeps the third-sector residual $v_3+S(D_0-\norm{v_3})A(x)$ bounded by $D_0$, while changing the residual on $[0,s]$ by only $O(s^4)$ (since $\norm{v_3}=O(s^3)$) and keeping the residual decreasing on $[s,L]$. Hence \eqref{sharpdist} is unchanged, while the second-order quotient $(cd-\Delta)/d^{3/2}$ drops strictly by $2^{3/2}a_0 w(L/2)$.
+
+\paragraph{Why every $R>1$ is needed in Corollary~\ref{tails}.}
+For $K_s$ itself, \eqref{sharpdist} gives $s-\sqrt{2d(K_s)}=(1+k)s^2/2+O(s^3)$, so the tail probability at $R=1$ is asymptotic to $(1+k)s\asymp\sqrt d$ rather than $o(\sqrt d)$; hence $R=1$ must be excluded. Conversely, checking \eqref{tail} at a single fixed radius $R>1$ is also insufficient. Indeed, choose any $1<r<R$, start from $K_s$, and add a strip $[rs,rs+s^2]$ on each of the two incident sides, increasing the right-hand side of \eqref{closure} by the integral of $b$ over one added strip. This preserves all three matching equations, shifts $b_s$ by $O(s^3)$, and produces a Reuleaux nonagon (each added interior strip introduces two switches per half-turn). The two added strips contribute $2krs^3+O(s^4)$ to $M$, so $M\sim ks^2$ and $\sqrt{2d}\sim s$ by Theorem~\ref{first}. Consequently, the tail condition \eqref{tail} holds at radius $R$ but fails at every radius factor strictly between $1$ and $r$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By its integral representation \eqref{green}, the family $K_s$ varies continuously in the Hausdorff metric. By \eqref{sharpdist} and the intermediate value theorem, every sufficiently small distance $t>0$ is realized by some $K_s$ with $s\sim\sqrt{2t}$ (restricting, for instance, to $0\le s\le 2\sqrt t$). This establishes the upper bound in \eqref{expansion}, while Theorem~\ref{selection} provides the matching lower bound.
+
+For existence of the minimum $\mathcal A(t)$, note that planar convex bodies of constant width one have diameter one, so translating one point of each body to the origin yields a compact family in the Hausdorff metric by Blaschke's selection theorem. Since constant width, area, and $d(\cdot)$ are continuous under Hausdorff convergence, the minimum over $\{d(K)=t\}$ is attained whenever the level set is nonempty (in particular, for all sufficiently small $t>0$). Evaluating at $t=\rho$ and applying the lower expansion uniformly over $0<t\le\rho$ yields the punctured-neighborhood infimum formula.
+
+Finally, compactness together with the equality case of \eqref{area} implies that $\Delta(K)\to0$ forces $d(K)\to0$. For any fixed $\eta>0$, sandwiching $\mathcal A(t)$ between $ct-(\beta\pm\eta)t^{3/2}$—both strictly increasing for small $t$—inverting, and letting $\eta\downarrow0$ establishes \eqref{inverse}.
+\end{proof}
+
+\section{Comparisons, formal verification, and further questions}\label{other}
+
+\subsection{Threefold rotational symmetry and a sharp global reverse bound}
+Imposing threefold rotational symmetry destroys the single-switch localization mechanism and strictly raises the sharp first-order slope. In the opposite direction, the ratio $\Delta(K)/d(K)$ satisfies a sharp global upper bound of $3$ across all constant-width bodies.
+
+\begin{prop}\label{sym}
+For planar convex bodies of constant width one that are invariant under a rotation through $2\pi/3$, the sharp limiting lower slope of $\Delta(K)/d(K)$ as $d(K)\to0$ is $3/(1+S)$. For arbitrary planar convex bodies of constant width one, the global reverse inequality $\Delta(K)\le 3d(K)$ holds, and the constant $3$ is sharp even locally within the threefold-symmetric class.
+\end{prop}
+
+\begin{proof}
+For a threefold-symmetric body, $r_h$ has period $2L$ and satisfies $r_h(\theta+3L)=1-r_h(\theta)$, so the three curvature discrepancies $q_j$ coincide and hence $v_0=v_1=v_2$. By \eqref{single}, $G(x,s)\le H_s=Sw(s)(1+A(s))\le(1+S)w(s)$ (since $A(s)\le 1/S$, so $S(1+A(s))\le 1+S$). Integrating against $q_0$ gives
+\[
+  D(f)\le\norm{f}\le(1+S)\int_0^L w(s)q_0(s)\dd s=\frac{1+S}{3}M,
+\]
+which implies $\liminf\Delta/d\ge 3/(1+S)$. To prove sharpness, place identical shrinking intervals of $q=1$ centered at $L/2$ in all three sectors, with $q=0$ elsewhere. The matching equations \eqref{green} hold automatically by symmetry, and the resulting support function has period $2L$. Because the mean of the three signed values of any $\ell\in E$ at the three sector midpoints is zero, we have $D(f)\ge v_0(L/2)$. As the interval shrinks, $v_0(L/2)/M\to G(L/2,L/2)/(3w(L/2))=(1+S)/3$, realizing the sharp slope. (This slope governs local perturbations of $T$; for area minimizers under prescribed symmetry groups in a global setting, see~\cite[Theorem~1.1]{FM}.)
+
+For the global reverse bound $\Delta(K)\le 3d(K)$, place $K$ in an actual best-fit position relative to $T$ (without nodal matching) and put $f=h-H$, so $\norm{f}=d$. Since $f$ is antiperiodic, it has mean zero on $[0,2\pi]$, so Wirtinger's inequality implies that the quadratic area term $\frac12\int_0^{2\pi}(f^2-(f')^2)\dd\theta$ is nonpositive. On each of the three sectors where $r_H=1$, we have $f''+f=r_h-1\le 0$. Applying variation of constants from the sector midpoint $m$ gives
+\[
+  f(m+x)\le f(m)\cos x+f'(m)\sin x\qquad(|x|\le L/2).
+\]
+Integrating over $[-L/2,L/2]$ yields $\int_{m-L/2}^{m+L/2}f(\theta)\dd\theta\le 2\sin(L/2)\,f(m)=f(m)\le d$. Summing over the three sectors where $r_H=1$ gives $\Delta(K)\le 3d(K)$.
+
+To show that the constant $3$ is sharp even locally among threefold-symmetric bodies, set $q=1$ on both endpoint strips $[0,s]\cup[L-s,L]$ in all three sectors and $q=0$ elsewhere. On the middle interval $[s,L-s]$, \eqref{green} gives the common profile $v_0(x)=(1-\cos s)A(x)$; concavity and symmetry place its maximum at $x=L/2$, so $D(f)=v_0(L/2)$ by the same midpoint-averaging test. As $s\downarrow0$, the normalized profile $v_0(x)/v_0(L/2)$ converges pointwise on $(0,L)$ to $\cos(x-L/2)$, whose integral over $[0,L]$ is $1$. Dominated convergence and \eqref{uniform} therefore give $\Delta/d\to 3$.
+\end{proof}
+
+\subsection{The inradius sees a different quantity}
+Let $r(K)$ denote the inradius of $K$. In the small matched placement of Lemma~\ref{match}, we have
+\begin{equation}\label{radius}
+  r(K)-r(T)=\frac{1}{3}\sum_{j=0}^2 v_j(L/2)+O(M^2).
+\end{equation}
+Indeed, $r(K)=\max_{p\in\R^2}\min_{\theta}(h(\theta)-p\cdot u(\theta))$. The three global minima of $H$ occur at the midpoints of the three unit-arc sectors, whose outward normals sum to zero. Evaluating $h-p\cdot u$ at these three midpoints and averaging gives the upper bound in \eqref{radius}. Conversely, we may choose $p=O(M)$ to equalize the values of $h-p\cdot u$ at these three midpoints. Away from fixed small neighborhoods of the three midpoints, $H$ stays bounded strictly above $r(T)$. Inside each neighborhood, the perturbation $f$ has Lipschitz constant $O(M)$ because $|\partial_x G(x,s)|\le C w(s)$ uniformly for $x$ near $L/2$ off the diagonal; the strictly positive second derivative of $H$ at each midpoint therefore ensures that shifting the minimum costs at most $O(M^2)$, establishing \eqref{radius}.
+
+Comparing \eqref{radius} with our two first-order extremizing families reveals a sharp divergence: for the junction-splitting pentagon $K_s$ of \eqref{closure}, $(r(K_s)-r(T))/d(K_s)\to 1/(3S)$, whereas for a single interior insertion at $L/2$, \eqref{single} yields $(r(K)-r(T))/d(K)\to (1+S)/(3S)$. Thus the inradius excess and the Hausdorff distance measure genuinely different geometric features even along first-order area-minimizing sequences.
+
+\subsection{Open questions}
+Two natural questions remain open. First, is the junction-splitting pentagon $K_s$ of Section~\ref{sharp} an \emph{exact} area minimizer at its own Hausdorff distance $d(K_s)$ for all sufficiently small $s>0$? Corollary~\ref{tails} constrains any nearly optimal body strongly near the active switch, but still permits smaller discrepancies of order $o(\epsilon^3)$ away from it. Second, what is the sharp \emph{global} lower constant $\inf_{K\not\cong T}\Delta(K)/d(K)$ across all constant-width bodies? The negative second term $-\beta t^{3/2}$ in \eqref{expansion} already demonstrates that this global constant must be strictly smaller than the local slope $c=2/\sqrt3$.
+
+\subsection{Numerical checks}
+All proofs in this paper are purely analytic. As an independent numerical sanity check, we reconstructed the boundary arcs directly from their switch normals and minimized the uniform support-function error over translations for each trial rotation. Figure~\ref{num} illustrates two key phenomena: on the left, it demonstrates why the matched placement itself cannot be used directly to read off $d(K)$ (for an interior insertion of length $0.012$ at $L/3$, the matched-placement uniform norm is roughly $2.12$ times the numerically optimized orbit distance); on the right, it tracks $(cd-\Delta)/d^{3/2}$ along the pentagon family $K_s$ and the heptagon family with $a_0=1$, consistent with convergence to their distinct analytic limits.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.97\linewidth]{figures/diagnostics.pdf}
+\caption{Floating-point numerical diagnostics. Left: actual support-function differences normalized by the numerically optimized orbit distance for an interior insertion of length $0.012$ at $L/3$; the dashed curve shows the nodal-matched placement and the solid curve shows the numerically optimized translation-and-rotation fit. Right: the second-order quotient $(cd-\Delta)/d^{3/2}$ as a function of $s$ for the pentagon family $K_s$ and the heptagon family with $a_0=1$, with open markers indicating the analytic limits.}\label{num}
+\end{figure}
+
+\subsection{Formal verification in Lean~4}
+All nine numbered results in this paper—Theorem~\ref{main}, Lemma~\ref{match}, Theorem~\ref{first}, Lemma~\ref{compact}, Lemma~\ref{two}, Lemma~\ref{var}, Theorem~\ref{selection}, Corollary~\ref{tails}, and Proposition~\ref{sym}—together with their supporting definitions (true two-dimensional Lebesgue area, Hausdorff orbit distance over all planar isometries including reflections, support-function regularity, Reuleaux pentagon arc characterizations, and the counterexamples excluding $R=1$ and single-radius tail criteria) have been completely formalized in Lean~4.36.0 / Mathlib in the package \texttt{Formalization/ReuleauxStability}. The formalization comprises 126 modules and 2,222 declarations with zero \texttt{sorry}, zero \texttt{admit}, and no custom axioms; transitive axiom inspection across all declarations depends exclusively on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}. An independent read-only mathematical faithfulness audit against the baseline manuscript (\texttt{07\_final/reuleaux.tex}) found no mathematical discrepancies in the nine numbered results, with no strengthened hypotheses and no vacuous or misstated formulations; the audit inspected source correspondence and relied on archived Lean kernel-verification records rather than recompilation.
+
+\subsection*{Acknowledgments and AI disclosure}
+The author proposed the research direction, read and reviewed the manuscript, and takes responsibility for its public presentation and faithful disclosure. AI systems autonomously carried out the mathematical proofs, computational verification, code and figure generation, complete Lean~4 formalization, independent read-only reviews, English exposition, and LaTeX/PDF typesetting. All formal proofs, verification scripts, and audit records are openly archived for independent machine verification. This preprint has not undergone external human peer review.
+
+\begin{thebibliography}{10}\small\raggedright
+\bibitem{Bog} B. Bogosel, New variational arguments regarding the
+Blaschke--Lebesgue theorem, \emph{Expo. Math.} \textbf{43} (2025),
+125700. \doi{10.1016/j.exmath.2025.125700}. \arx{2412.13808v1}.
+\bibitem{Caps} B. Bogosel, Shape optimization under minimal width
+and constant width constraints, preprint (2026). \arx{2610.36382v1}.
+\bibitem{BS} K. J. B\"or\"oczky and \'A. Sagmeister, Convex bodies
+of constant width in spaces of constant curvature and the extremal area
+of Reuleaux triangles, \emph{Studia Sci. Math. Hungar.} \textbf{59}
+(2022), 244--273. \doi{10.1556/012.2022.01528}. \arx{2203.16636v1}.
+\bibitem{FM} J. Falc\'o and S. Myroshnychenko, Area minimization
+among group-invariant planar convex bodies of constant width,
+preprint (2026). \arx{2608.05125v1}.
+\bibitem{LF} Z. Feng and D. Li, Sharp cap areas and stability for planar
+bodies of constant width, preprint, version 1.0.0 (2026).
+\doi{10.5281/zenodo.25443889}.
+\bibitem{FS} F. Fodor and \'A. Sagmeister, Optimal stability of
+P\'al's isominwidth inequality for ball convex bodies in planes of
+constant curvature, preprint (2026). \arx{2606.02882v2}.
+\bibitem{Groemer} H. Groemer, Stability theorems for convex domains
+of constant width, \emph{Canad. Math. Bull.} \textbf{31} (1988),
+328--337. \doi{10.4153/CMB-1988-048-3}.
+\bibitem{Harrell} E. M. Harrell II, A direct proof of a theorem of
+Blaschke and Lebesgue, \emph{J. Geom. Anal.} \textbf{12} (2002),
+81--88. \doi{10.1007/BF02930861}. \arx{math/0009137v1}.
+\bibitem{HL} A. Henrot and I. Lucardesi, Body of constant width with
+minimal area in a given annulus, \emph{J. \'Ec. polytech. Math.}
+\textbf{8} (2021), 415--438. \doi{10.5802/jep.150}. \arx{2004.10865v2}.
+\bibitem{Hynd} R. Hynd, The Blaschke--Lebesgue theorem revisited,
+\emph{Expo. Math.} \textbf{42} (2024), 125617.
+\doi{10.1016/j.exmath.2024.125617}. \arx{2303.04359v2}.
+\end{thebibliography}
+
+\end{document}
